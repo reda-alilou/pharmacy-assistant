@@ -160,10 +160,11 @@ class MedicationCatalog:
                 "This does not establish that the medication does not exist or is unavailable."
             )
 
+        end = request.offset + request.limit if request.limit is not None else None
         return MedicationSearchResponse(
             query=request.query,
             result_count=len(matches),
-            medications=matches,
+            medications=matches[request.offset:end],
             status=status,
             message=message,
             suggestions=suggestions,

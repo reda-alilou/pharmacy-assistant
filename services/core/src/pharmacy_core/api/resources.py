@@ -8,6 +8,7 @@ from pharmacy_core.pharmacies.directory import PharmacyDirectory
 from pharmacy_core.conversation.models import ChatRequest, ChatResponse
 
 if TYPE_CHECKING:
+    from pharmacy_core.storage.postgres.contact import ContactInbox
     from pharmacy_core.storage.postgres.conversations import ConversationStore
 
 
@@ -22,3 +23,4 @@ class CoreResources:
     interpreter: Interpreter
     chat: ChatResponder
     conversations: 'ConversationStore | None' = None
+    contact_inbox: 'ContactInbox | None' = None

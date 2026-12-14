@@ -1,4 +1,4 @@
-"""Explicit backups and restore verification; excludes temporary conversation data."""
+"""Explicit backups and restore verification with chat and contact data excluded."""
 
 import argparse
 import json
@@ -46,6 +46,7 @@ def backup(values, output):
         run_tool("pg_dump", values["MIGRATION_DATABASE_URL"], ["--format=custom", "--no-owner", "--no-privileges",
             "--exclude-table-data=core.conversations", "--exclude-table-data=core.conversation_messages",
             "--exclude-table-data=core.conversation_states", "--exclude-table-data=core.pending_choices",
+            "--exclude-table-data=core.contact_messages",
             "--file", str(output)])
     except Exception:
         output.unlink(missing_ok=True)
@@ -55,9 +56,9 @@ def backup(values, output):
 
 def verify_backup(values, backup_path):
     from pharmacy_core.storage.postgres.catalogue import reconstruct
-    from pharmacy_core.storage.postgres.models import conversations
+    from pharmacy_core.storage.postgres.models import contact_messages, conversations
     from pharmacy_language.storage.postgres.models import quota_state, evaluation_budgets, quota_imports
-    from sqlalchemy import func, select
+    from sqlalchemy import func, inspect, select
     name = "pharmacy_backup_verify_" + uuid.uuid4().hex
     source_url = make_url(values["MIGRATION_DATABASE_URL"])
     admin = create_database_engine(source_url.set(database="postgres").render_as_string(hide_password=False))
@@ -85,6 +86,9 @@ def verify_backup(values, backup_path):
                     raise ValueError("Restored quota accounting differs from the backup source.")
             if target.scalar(select(func.count()).select_from(conversations)) != 0:
                 raise ValueError("Backup unexpectedly retained temporary conversations.")
+            if inspect(target).has_table(contact_messages.name, schema=contact_messages.schema):
+                if target.scalar(select(func.count()).select_from(contact_messages)) != 0:
+                    raise ValueError("Backup unexpectedly retained contact messages.")
         return {"restore_verified": True, "presentations": len(after), "pharmacies": len(after_pharmacies),
                 "quota_state_preserved": True, "temporary_history_absent": True}
     finally:

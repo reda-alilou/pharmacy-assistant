@@ -17,7 +17,8 @@ docker compose --env-file .runtime/compose.env -f deploy/compose.yaml ps
 The five normal services should be healthy: `web`, `core`, `language`, `image`, `postgres`.
 Open these pages:
 
-- Patient interface: <http://127.0.0.1:8080>
+- SWM homepage: <http://127.0.0.1:8080>
+- Patient chat: <http://127.0.0.1:8080/assistant>
 - Core API documentation: <http://127.0.0.1:8080/api/docs>
 - Architecture diagram: `PROJECT_CONTEXT.md`, section 2, in Markdown preview.
 - Database relationships/table descriptions: the same file, section 6.

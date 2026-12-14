@@ -117,3 +117,8 @@ pending_choices = Table("pending_choices", metadata,
     Column("conversation_id", ForeignKey("core.conversations.id", ondelete="CASCADE"), nullable=False, index=True),
     Column("revision", BigInteger, nullable=False), Column("payload", JSONB, nullable=False), timestamp("created_at"),
     CheckConstraint("length(token_hash) = 64 AND revision >= 0"))
+
+contact_messages = Table("contact_messages", metadata,
+    Column("id", Uuid, primary_key=True), text_column("email"), text_column("message"),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()))
+Index("ix_contact_messages_created_at", contact_messages.c.created_at)

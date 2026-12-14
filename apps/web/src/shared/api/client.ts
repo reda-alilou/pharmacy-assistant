@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import type { components } from './generated'
-import { conversationSchema, responseSchema } from './schema'
+import { conversationSchema, medicationSchema, medicationSearchSchema, responseSchema } from './schema'
 
 export type ChatRequest = components['schemas']['ChatRequest']
+export type ContactSubmission = components['schemas']['ContactSubmission']
 
 export const errorMessages: Record<string, string> = {
   api_unreachable: 'Le service est inaccessible. Vérifiez votre connexion, puis vérifiez l’état de la conversation.',
@@ -60,7 +61,7 @@ export class ApiError extends Error {
 const errorSchema = z.object({ detail: z.object({ code: z.string(), retryable: z.boolean().optional(),
   retry_after_seconds: z.number().finite().nonnegative().nullable().optional() }) })
 
-async function request<T>(method: string, path: string, schema: z.ZodType<T> | null, body?: ChatRequest | FormData, token?: string): Promise<T> {
+async function request<T>(method: string, path: string, schema: z.ZodType<T> | null, body?: ChatRequest | ContactSubmission | FormData, token?: string): Promise<T> {
   let response: Response
   const isForm = body instanceof FormData
   try {
@@ -92,6 +93,9 @@ async function request<T>(method: string, path: string, schema: z.ZodType<T> | n
 }
 
 export const api = {
+  searchMedications: (query: URLSearchParams) => request('GET', '/medications/search?' + query.toString(), medicationSearchSchema),
+  medication: (recordId: string) => request('GET', '/medications/' + encodeURIComponent(recordId), medicationSchema),
+  submitContact: (body: ContactSubmission) => request<void>('POST', '/contact', null, body),
   create: () => request('POST', '/conversation', conversationSchema),
   restore: (token: string) => request('GET', '/conversation', conversationSchema, undefined, token),
   reset: (token: string) => request<void>('DELETE', '/conversation', null, undefined, token),

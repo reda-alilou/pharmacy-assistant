@@ -331,6 +331,34 @@ Run migrations only when the change includes new owned migration revisions. Norm
 startup does not migrate or re-import. Do not regenerate credentials or reset the
 database because an image changed.
 
+### SWM site and contact inbox upgrade
+
+From an existing installation, build the affected images and apply the core
+inbox migration and grants before starting the updated site.
+
+```powershell
+docker compose --env-file .runtime/compose.env -f deploy/compose.yaml --profile tools build core web database-setup
+docker compose --env-file .runtime/compose.env -f deploy/compose.yaml up -d --wait postgres
+docker compose --env-file .runtime/compose.env -f deploy/compose.yaml --profile tools run --rm database-setup migrate
+docker compose --env-file .runtime/compose.env -f deploy/compose.yaml --profile tools run --rm database-setup grant
+docker compose --env-file .runtime/compose.env -f deploy/compose.yaml up -d --wait
+```
+
+The existing catalogue can be used as soon as the services are healthy. Open
+the homepage at <http://127.0.0.1:8080> or the chat at
+<http://127.0.0.1:8080/assistant>.
+
+The contact form records messages in `core.contact_messages`. The operator can
+read the local inbox with the default database identity. Use a private terminal
+because the output includes visitor email addresses and message text.
+
+```powershell
+docker compose --env-file .runtime/compose.env -f deploy/compose.yaml exec postgres psql -U pharmacy_admin -d pharmacy_assistant -c "SELECT created_at, email, message FROM core.contact_messages ORDER BY created_at DESC LIMIT 30"
+```
+
+Core removes messages older than 30 days while it is running. Standard
+application backups exclude inbox contents.
+
 ## Stop, restart and reset
 
 Stop while preserving the database and OCR models:

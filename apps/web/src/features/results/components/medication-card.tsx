@@ -1,4 +1,4 @@
-import { Pill } from 'lucide-react'
+import { ArrowRight, Pill } from 'lucide-react'
 import { Badge } from '@/shared/ui/badge'
 import type { Medication, MedicationResult } from '@/shared/api/schema'
 import { collected, money } from '../lib/presentation'
@@ -16,6 +16,10 @@ export function MedicationCard({ record, result }: { record: Medication; result:
     <p className="commercialization">Commercialisation enregistrée : {record.commercialization_status}</p>
     <div className="card-source"><span>Stock en pharmacie non vérifié</span><SourceLink url={record.source_url}>AMMPS</SourceLink></div>
     <p className="collection-date">{collected(record.source_fetched_at_utc)}</p>
+    <a className="site-text-link chat-detail-link" href={'/catalogue/' + record.source_record_id}>
+      Voir la fiche<span className="sr-only"> de {record.brand_name}, {record.dosage}, {record.presentation}</span>
+      <ArrowRight size={14} aria-hidden="true" />
+    </a>
     {record.data_conflicts.length > 0 && <p className="conflict-note">Les sources présentent des différences. Les valeurs AMMPS sont conservées ; voir les détails ci-dessous.</p>}
   </article>
 }

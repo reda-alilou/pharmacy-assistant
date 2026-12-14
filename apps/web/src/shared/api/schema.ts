@@ -11,9 +11,19 @@ export const medicationSchema = z.object({
   dosage: z.string(), form: z.string(), presentation: z.string(), commercialization_status: z.string(),
   ppv_price_mad: z.number().finite().nonnegative().nullable(), source: z.literal('AMMPS'), source_url: z.string(),
   source_fetched_at_utc: nullableText.optional(), atc_code: nullableText.optional(),
+  source_observations: z.array(z.object({
+    source: z.string(), source_url: z.string(), fetched_at_utc: z.string(),
+  })).default([]),
   reimbursement_status: z.enum(['yes', 'no']).nullable().optional(),
   data_conflicts: z.array(z.object({ field: z.string(), reference_value: z.union([z.string(), z.number().finite(), z.boolean(), z.null()]),
     observed_value: z.union([z.string(), z.number().finite(), z.boolean(), z.null()]), source: z.string(), source_url: z.string() })).default([]),
+})
+
+export const medicationSearchSchema = z.object({
+  result_count: z.number().int().nonnegative(),
+  medications: z.array(medicationSchema),
+  status: z.enum(['matches', 'suggestions', 'not_found']),
+  suggestions: z.array(z.object({ term: z.string() })).default([]),
 })
 
 const pricing = z.object({

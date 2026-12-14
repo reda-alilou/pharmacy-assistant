@@ -2,7 +2,8 @@
 
 Updated **2026-11-03**, after architecture migration, repository cleanup R1–R7,
 publication of commit `9eb046f` on `refactor/web-architecture`, and integration
-of the Challenge 2 medication-photo identifier.
+of the Challenge 2 medication-photo identifier. The SWM site and local contact
+inbox were added on **2026-11-30**.
 This document describes the implemented system, not a proposed redesign.
 The documentation expansion itself is a later working-tree change.
 
@@ -35,8 +36,14 @@ medications/pharmacies, asks for clarification, calculates recorded-price totals
 and constructs the answer. The model extracts information; it does not generate
 the final factual answer or serve as the price database.
 
-The patient interface is a responsive **French-only chat** with a healthcare
-style, solid colors, no gradients and no decorative side strips on cards.
+The patient interface is a responsive **French-only site** with a homepage,
+catalogue, presentation pages, about, FAQ, contact and privacy information.
+The chat is at `/assistant`. The interface uses the established healthcare style.
+The homepage is the PharmaLink AI course showcase. It presents a fictional
+comparison between two equally close pharmacies and an illustrated remote
+contact journey. The professional offer appears at `/pour-les-pharmacies`.
+The [Marketing & Usages 4.0 report](docs/project/PharmaLink_AI_Marketing_Usages_4.0.docx)
+uses screenshots from the showcase and proposes how to test the business concept.
 Backend interpretation and answer templates support French, Arabic, Darija and
 mixed messages. A fully localized Arabic interface/RTL experience is deferred.
 
@@ -49,6 +56,8 @@ Implemented capabilities include:
 - Contextual follow-ups, medication-reference clarification and package totals.
 - Recorded pharmacy names, contacts and addresses in a partial Rabat directory.
 - Source links, collection dates, secondary observations and disagreements.
+- Direct catalogue search with presentation links and a local PostgreSQL contact
+  inbox. The core service removes inbox submissions after 30 days.
 - Temporary server-persisted conversations, transcript restoration, reset,
   failed-message visibility and explicit retry/recovery.
 - Independent services and containers, owned database schemas, shared inference
@@ -406,7 +415,7 @@ only when all requested lines can be calculated; otherwise it is incomplete.
 
 The normal database is `pharmacy_assistant` on PostgreSQL 17. SQL tables are
 defined in each service's `storage/postgres/models.py`; frozen DDL lives in its
-`migrations/versions/0001_initial.py`. Current revisions are **`core_0001`** and
+`migrations/versions/`. Current revisions are **`core_0002`** and
 **`language_0001`**. Each schema also has its own `alembic_version` table.
 The migration helper creates the schemas explicitly; service startup never
 migrates, grants permissions or imports records.

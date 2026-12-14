@@ -106,6 +106,8 @@ class MedicationSearchRequest(BaseModel):
     strength: SearchText | None = None
     form: SearchText | None = None
     presentation: SearchText | None = None
+    limit: int | None = Field(default=None, ge=1, le=100)
+    offset: int = Field(default=0, ge=0, le=100_000)
 
     @field_validator("query", "strength", "form", "presentation")
     @classmethod

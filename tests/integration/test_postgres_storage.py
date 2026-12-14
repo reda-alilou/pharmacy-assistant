@@ -42,7 +42,21 @@ from pharmacy_language.quota.control import AttemptControl
 @unittest.skipUnless(os.environ.get('PHARMACY_PG_TEST_ENV') and os.environ.get('PHARMACY_ISOLATED_TEST_PROJECT'),
                      'Run through the explicit isolated verification stack')
 class PostgresStorageTests(TemporaryPostgresCase):
-
+    def test_contact_inbox_saves_once_without_exposing_messages(self):
+        settings = CoreSettings(core_database_url=self.values['CORE_DATABASE_URL'])
+        identifier = uuid.uuid4()
+        submission = dict(submission_id=identifier.hex, email='demo@example.org', message='Retour fictif sur le catalogue.')
+        with TestClient(create_app(settings=settings)) as client:
+            self.assertEqual(client.post('/contact', json=submission).status_code, 204)
+            self.assertEqual(client.post('/contact', json=submission).status_code, 204)
+            self.assertEqual(client.post('/contact', json={**submission, 'message': 'Un autre message'}).status_code, 409)
+            error = client.post('/contact', json={**submission, 'email': 'invalid'})
+            self.assertEqual(error.json(), {'detail': {'code': 'invalid_contact'}})
+            self.assertEqual(client.get('/contact').status_code, 405)
+        with self.core.connect() as db:
+            stored = db.execute(select(m.contact_messages.c.email, m.contact_messages.c.message)
+                                .where(m.contact_messages.c.id == identifier)).one()
+            self.assertEqual(stored, (submission['email'], submission['message']))
 
 
     def test_full_round_trip_repeat_import_and_permissions(self):
@@ -61,6 +75,9 @@ class PostgresStorageTests(TemporaryPostgresCase):
         store = ConversationStore(self.core)
         view = store.create()
         store.begin(ChatRequest(text='Temporary transcript must stay out of backups', session_id=view['session_id']))
+        with self.core.begin() as db:
+            db.execute(insert(m.contact_messages).values(id=uuid.uuid4(), email='backup@example.org',
+                                                        message='Contact test data must stay out of backups.'))
         quota = PostgresQuotaStore(self.language)
         quota.reserve('backup-' + uuid.uuid4().hex, 0)
         quota.new_budget(uuid.uuid4().hex, uuid.uuid4().hex, 1)

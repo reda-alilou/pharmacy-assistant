@@ -3,6 +3,8 @@ import asyncio
 import math
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from pharmacy_core.conversation.errors import ChatError
@@ -14,7 +16,7 @@ from pharmacy_core.clients.medid import create_image_identifier
 from pharmacy_contracts.interpretation import InferenceError, InferenceErrorResponse
 
 
-from pharmacy_core.api.routes import conversations, health, chat as chat_routes, catalogue
+from pharmacy_core.api.routes import conversations, health, chat as chat_routes, catalogue, contact
 
 
 def create_app(settings: CoreSettings | None = None, *, resources: CoreResources | None = None) -> FastAPI:
@@ -26,12 +28,14 @@ def create_app(settings: CoreSettings | None = None, *, resources: CoreResources
             from pharmacy_infrastructure.database import create_database_engine
             from pharmacy_core.storage.postgres.catalogue import load_catalogue
             from pharmacy_core.storage.postgres.chat import PersistentChatService
+            from pharmacy_core.storage.postgres.contact import ContactInbox
             from pharmacy_core.storage.postgres.conversations import ConversationStore
             engine = create_database_engine(app.state.settings.core_database_url.get_secret_value())
             try:
                 app.state.catalog, app.state.directory = await asyncio.to_thread(load_catalogue, engine)
                 app.state.conversations = ConversationStore(engine)
                 await asyncio.to_thread(app.state.conversations.ready)
+                app.state.contact_inbox = ContactInbox(engine)
             except Exception:
                 engine.dispose()
                 raise RuntimeError("Core PostgreSQL storage unavailable. Check connectivity and run explicit migrations/import validation; no file fallback is available.") from None
@@ -51,6 +55,8 @@ def create_app(settings: CoreSettings | None = None, *, resources: CoreResources
             app.state.interpreter, app.state.chat = resources.interpreter, resources.chat
             if resources.conversations is not None:
                 app.state.conversations = resources.conversations
+            if resources.contact_inbox is not None:
+                app.state.contact_inbox = resources.contact_inbox
         if engine:
             async def cleanup():
                 while True:
@@ -58,6 +64,8 @@ def create_app(settings: CoreSettings | None = None, *, resources: CoreResources
                         await asyncio.to_thread(app.state.conversations.cleanup)
                     except StorageUnavailable:
                         pass  # Access checks still reject expired state while cleanup is unavailable.
+                    with suppress(StorageUnavailable):
+                        await asyncio.to_thread(app.state.contact_inbox.cleanup)
                     await asyncio.sleep(60)
             cleanup_task = asyncio.create_task(cleanup())
         try:
@@ -75,7 +83,7 @@ def create_app(settings: CoreSettings | None = None, *, resources: CoreResources
             finally:
                 if engine:
                     await asyncio.to_thread(engine.dispose)
-                for name in ("conversations", "chat", "directory", "image_identifier", "interpreter", "settings", "catalog"):
+                for name in ("conversations", "contact_inbox", "chat", "directory", "image_identifier", "interpreter", "settings", "catalog"):
                     if hasattr(app.state, name):
                         delattr(app.state, name)
 
@@ -85,6 +93,12 @@ def create_app(settings: CoreSettings | None = None, *, resources: CoreResources
         description="Grounded multilingual medication answers and a partial Rabat pharmacy directory.",
         lifespan=lifespan,
     )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(request: Request, error: RequestValidationError):
+        if request.url.path == "/contact":
+            return JSONResponse(status_code=422, content={"detail": {"code": "invalid_contact"}})
+        return await request_validation_exception_handler(request, error)
 
     @app.exception_handler(ChatError)
     async def chat_error_handler(request: Request, error: ChatError):
@@ -125,7 +139,7 @@ def create_app(settings: CoreSettings | None = None, *, resources: CoreResources
     # Register the static search path before the record-ID path.
 
 
-    for router in (conversations.router, health.router, chat_routes.router, catalogue.router):
+    for router in (conversations.router, health.router, chat_routes.router, catalogue.router, contact.router):
         app.include_router(router)
     return app
 

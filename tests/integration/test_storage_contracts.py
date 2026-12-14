@@ -16,6 +16,8 @@ class StorageValueTests(unittest.TestCase):
             stored = next((ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign) and any((isinstance(target, ast.Name) and target.id == 'STATEMENTS' for target in node.targets))))
             generated = []
             for table in metadata.sorted_tables:
+                if table.fullname == 'core.contact_messages':
+                    continue  # Added by core_0002 and exercised by the inbox integration test.
                 generated.append(str(CreateTable(table).compile(dialect=dialect())))
                 generated.extend((str(CreateIndex(index).compile(dialect=dialect())) for index in sorted(table.indexes, key=lambda row: row.name)))
             self.assertEqual([' '.join(s.split()) for s in stored], [' '.join(s.split()) for s in generated])

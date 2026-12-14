@@ -1,5 +1,6 @@
 import { ApiError, api, type ChatRequest, type ConversationApi } from '@/shared/api/client'
 import { conversationSchema, responseSchema, tokenSchema, type Conversation, type Message, type PatientResponse } from '@/shared/api/schema'
+import { randomId } from '@/shared/lib/random-id'
 import { z } from 'zod'
 
 const SESSION_KEY = 'pharmacy.active-conversation.v1'
@@ -8,11 +9,6 @@ const IMAGE_LABEL = 'Photo de médicament envoyée'
 const MAX_IMAGE_BYTES = 15_000_000
 const sessionSchema = z.object({ token: tokenSchema, expiresAt: z.string().refine(value => Number.isFinite(Date.parse(value))) })
 const refinementLabels: Record<string, string> = { strength: 'Dosage', form: 'Forme', presentation: 'Présentation', brand_name: 'Nom commercial', page: 'Autres présentations' }
-
-// getRandomValues also works on HTTP LAN origins, where randomUUID is unavailable.
-function randomId(): string {
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
-}
 
 export interface DisplayMessage {
   key: string

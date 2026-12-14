@@ -56,8 +56,8 @@ test('pharmacy owners can go from the homepage offer to a labeled presentation r
   })
 
   await page.goto('/')
-  await page.getByRole('link', { name: 'Voir l’offre pharmacie', exact: true }).click()
-  await expect(page).toHaveURL(/\/pour-les-pharmacies$/)
+  await page.getByRole('link', { name: 'Découvrir le service', exact: true }).click()
+  await expect(page).toHaveURL(/\/service$/)
   const presentationLink = page.getByRole('link', { name: 'Demander une présentation' }).first()
   await expect(presentationLink).toBeInViewport()
   await presentationLink.click()
@@ -83,8 +83,9 @@ test('chatbot opens from the homepage and site header at desktop and mobile widt
     await page.getByRole('main').getByRole('link', { name: 'Ouvrir le chatbot' }).click()
     await expect(page).toHaveURL(/\/assistant$/)
     await expect(page.getByRole('textbox', { name: 'Votre question' })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
 
-    await page.goto('/pour-les-pharmacies')
+    await page.goto('/service')
     const header = page.getByRole('banner')
     const chatbot = header.getByRole('link', { name: 'Ouvrir le chatbot' })
     await expect(chatbot).toBeInViewport()
@@ -95,23 +96,36 @@ test('chatbot opens from the homepage and site header at desktop and mobile widt
   }
 })
 
-test('the pharmacy site links the team, published readings, and legal pages', async ({ page }) => {
+test('the pharmacy site links the team, original articles, and legal pages', async ({ page }) => {
   await page.goto('/')
-  const photo = page.getByRole('img', { name: /pharmaciens au comptoir/ })
+  const photo = page.getByRole('img', { name: /pharmacienne au téléphone/ })
   await expect(photo).toBeVisible()
   await expect.poll(() => photo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
 
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' })
   await navigation.getByRole('link', { name: 'Service' }).click()
-  await expect(page).toHaveURL(/\/pour-les-pharmacies$/)
+  await expect(page).toHaveURL(/\/service$/)
+  await page.goto('/pour-les-pharmacies')
+  await expect(navigation.getByRole('link', { name: 'Service' })).toHaveAttribute('aria-current', 'page')
   await navigation.getByRole('link', { name: 'À propos' }).click()
   const team = page.getByRole('region', { name: 'L’équipe' })
   await expect(team.getByRole('heading', { level: 3 })).toHaveText(['Reda Alilou', 'GOURICHI Abdellah', 'BOULKADI Abdessamad'])
+  for (const title of ['Notre histoire', 'Notre mission', 'Nos valeurs']) {
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+  }
 
   await navigation.getByRole('link', { name: 'Blog' }).click()
-  const readings = page.getByRole('list', { name: 'Guides et études' }).getByRole('link')
-  await expect(readings).toHaveCount(3)
-  await expect(readings.nth(1)).toHaveAttribute('href', /^https:\/\/anrt\.ma\//)
+  const articles = page.getByRole('list', { name: 'Articles du blog' }).getByRole('article')
+  await expect(articles).toHaveCount(3)
+  await articles.first().getByRole('link', { name: 'Une fiche utile avant la visite' }).click()
+  await expect(page).toHaveURL(/\/blog\/fiche-officine$/)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Des horaires à jour' })).toBeVisible()
+  await expect(navigation.getByRole('link', { name: 'Blog' })).toHaveAttribute('aria-current', 'location')
+  await page.getByRole('link', { name: 'Retour au blog' }).click()
+  await expect(articles).toHaveCount(3)
+  await page.goto('/blog/canal-contact-officine')
+  await expect(page.getByRole('heading', { name: 'Choisir le bon canal de contact' })).toBeVisible()
   await page.getByRole('link', { name: 'Demander une présentation' }).click()
   await expect(page.getByRole('form', { name: 'Demander une présentation' })).toBeVisible()
 
@@ -120,6 +134,9 @@ test('the pharmacy site links the team, published readings, and legal pages', as
     await legal.getByRole('link', { name: title }).click()
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible()
   }
+  const socials = page.getByRole('list', { name: 'Réseaux sociaux' })
+  await expect(socials.getByRole('img')).toHaveCount(3)
+  await expect(socials.getByRole('link')).toHaveCount(0)
 })
 
 test('mobile navigation is keyboard accessible and missing catalogue records have a recovery link', async ({ page }) => {
@@ -136,6 +153,12 @@ test('mobile navigation is keyboard accessible and missing catalogue records hav
   await page.goto('/catalogue/999999')
   await expect(page.getByRole('heading', { name: 'Fiche introuvable' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Retour au catalogue' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+  await page.goto('/blog/article-inconnu')
+  await expect(page.getByRole('heading', { name: 'Article introuvable' })).toBeVisible()
+  await page.getByRole('link', { name: 'Retour au blog' }).click()
+  await expect(page.getByRole('heading', { name: 'Le blog PharmaLink AI' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 

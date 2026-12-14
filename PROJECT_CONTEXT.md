@@ -41,7 +41,9 @@ catalogue, presentation pages, about, FAQ, contact and privacy information.
 The chat is at `/assistant`. The interface uses the established healthcare style.
 The homepage is the PharmaLink AI course showcase. It presents a fictional
 comparison between two equally close pharmacies and an illustrated remote
-contact journey. The professional offer appears at `/pour-les-pharmacies`.
+contact journey. The professional offer appears at `/service`, with
+`/pour-les-pharmacies` kept as an alternate entry point. The blog publishes
+short, individually linkable guides for pharmacy teams.
 The [Marketing & Usages 4.0 report](docs/project/PharmaLink_AI_Marketing_Usages_4.0.docx)
 uses screenshots from the showcase and proposes how to test the business concept.
 Backend interpretation and answer templates support French, Arabic, Darija and

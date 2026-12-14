@@ -1,8 +1,10 @@
 import { ArrowRight, BotMessageSquare, ChevronDown, ClipboardList, MapPin, MessageCircle, Phone, Store } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import pharmacyPhoto from './pharmacy-counter.jpg'
+import pharmacyHero from './pharmacy-hero.webp'
 
 export const presentationContactPath = '/contact?motif=presentation#ecrire'
+export const pharmacyPhotoSource = 'https://www.pexels.com/photo/man-and-woman-working-together-in-a-pharmacy-8657290/'
+export const pharmacyPhotoCredit = 'cottonbro studio / Pexels'
 
 const team = [
   {
@@ -10,26 +12,27 @@ const team = [
     slug: 'reda-alilou',
     initials: 'RA',
     role: 'Produit et intégration',
-    focus: 'Relier la fiche de l’officine, l’assistant et le contact avec son équipe pour que le client sache quoi faire à chaque étape.',
+    focus: 'Relie le site, le catalogue et l’assistant pour qu’un visiteur puisse ouvrir une fiche de médicament, puis poser une question sur cette présentation.',
+    contribution: { href: '/assistant', label: 'Essayer l’assistant' },
   },
   {
     name: 'GOURICHI Abdellah',
     slug: 'abdellah-gourichi',
     initials: 'AG',
     role: 'Données et qualité',
-    focus: 'Organiser les données du catalogue et de l’annuaire, identifier leurs sources et distinguer les informations disponibles de celles à confirmer.',
+    focus: 'Organise les fiches du catalogue et documente leurs sources. Chacun peut vérifier d’où viennent les prix et consulter les dates de collecte disponibles.',
+    contribution: { href: '/catalogue', label: 'Consulter le catalogue' },
   },
   {
     name: 'BOULKADI Abdessamad',
     slug: 'abdessamad-boulkadi',
     initials: 'AB',
     role: 'Expérience et tests',
-    focus: 'Vérifier le parcours sur téléphone, de la recherche d’une pharmacie à la prise de contact, et repérer les étapes qui prêtent à confusion.',
+    focus: 'Teste les parcours sur téléphone, de la recherche dans le catalogue à la prise de contact. Il repère les étapes où l’on risque de perdre le fil.',
+    contribution: { href: '/#exemple', label: 'Voir le parcours client' },
   },
 ]
-const teamPortraits = import.meta.glob<string>('./team-photos/*.jpg', { eager: true, import: 'default', query: '?url' })
-const pharmacyPhotoSource = 'https://www.pexels.com/photo/man-and-woman-working-together-in-a-pharmacy-8657290/'
-const pharmacyPhotoCredit = 'cottonbro studio / Pexels'
+const teamPortraits = import.meta.glob<string>('./team-photos/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default', query: '?url' })
 
 const offer = [
   { title: 'Une fiche à partager', description: 'Présentez l’adresse, les horaires et les coordonnées utiles de l’officine.', icon: Store },
@@ -42,58 +45,56 @@ export function Home() {
     <title>PharmaLink AI — Le contact à distance pour les pharmacies</title>
     <section className="home-hero site-width">
       <div className="hero-copy">
-        <h1>Rendez votre officine <em>facile à joindre.</em></h1>
-        <p>Quand deux pharmacies sont à la même distance, un client peut choisir celle qu’il peut joindre avant de partir. PharmaLink AI aide votre officine à se faire trouver et à répondre aux questions pratiques.</p>
+        <h1>Rendez votre officine facile à joindre.</h1>
+        <p>Horaires, réponses pratiques et contact direct pour vos clients, avant leur visite.</p>
         <div className="site-actions">
-          <Button asChild size="lg"><a href="/pour-les-pharmacies">Voir l’offre pharmacie <ArrowRight aria-hidden="true" /></a></Button>
-          <Button asChild variant="outline" size="lg"><a href="/assistant"><BotMessageSquare aria-hidden="true" /> Ouvrir le chatbot</a></Button>
+          <Button asChild size="lg"><a href="/service">Découvrir le service <ArrowRight aria-hidden="true" /></a></Button>
+          <a className="site-text-link hero-chat-link" href="/assistant"><BotMessageSquare size={18} aria-hidden="true" /> Ouvrir le chatbot</a>
         </div>
       </div>
       <figure className="home-photo">
-        <img src={pharmacyPhoto} width={1280} height={853} fetchPriority="high" alt="Deux pharmaciens au comptoir, l’un au téléphone et l’autre devant un ordinateur" />
-        <figcaption>
-          Photo d’illustration · <a href={pharmacyPhotoSource}>{pharmacyPhotoCredit}</a>
-        </figcaption>
+        <img src={pharmacyHero} width={1536} height={1024} fetchPriority="high" alt="Une pharmacienne au téléphone derrière son comptoir" />
       </figure>
     </section>
-    <section className="home-example site-width" aria-labelledby="comparison-title">
-      <div>
-        <h2 id="comparison-title">Deux pharmacies à 450 m</h2>
-        <p className="comparison-location"><MapPin size={16} aria-hidden="true" /> Rabat · Exemple fictif</p>
-        <p className="comparison-intro">Un client veut vérifier les horaires du samedi. Il peut poser sa question en ligne à la pharmacie B.</p>
+    <div className="home-demonstration">
+      <div className="site-width home-demonstration-inner">
+        <section className="home-example" aria-labelledby="comparison-title">
+          <h2 id="comparison-title">Deux pharmacies à 450 m</h2>
+          <p className="comparison-location"><MapPin size={16} aria-hidden="true" /> Rabat · Exemple fictif</p>
+          <p className="comparison-intro">Un client souhaite vérifier les horaires du samedi avant de partir.</p>
+          <ul className="comparison-list">
+            <li>
+              <div><h3>Pharmacie A</h3><p>Fiche et coordonnées</p></div>
+              <span className="comparison-distance">450 m</span>
+            </li>
+            <li>
+              <div><h3>Pharmacie B</h3><p className="contact-capability"><MessageCircle size={15} aria-hidden="true" /> Contact à distance</p></div>
+              <span className="comparison-distance">450 m</span>
+              <a className="site-text-link" href="#exemple">Voir l’échange fictif <ArrowRight size={16} aria-hidden="true" /></a>
+            </li>
+          </ul>
+        </section>
+        <section className="patient-example" id="exemple" aria-labelledby="parcours">
+          <h2 id="parcours">Une question avant de partir</h2>
+          <p>L’officine publie ses réponses pratiques et indique comment joindre son équipe.</p>
+          <div className="example-dialogue">
+            <header><h3>Pharmacie B</h3><p>Échange fictif</p></header>
+            <div className="example-turn">
+              <p><strong>Client</strong>Vous êtes ouverts samedi après-midi&nbsp;?</p>
+              <p><strong>Assistant de la pharmacie</strong>Le samedi, l’officine est ouverte de 9&nbsp;h à 18&nbsp;h.</p>
+            </div>
+            <details className="example-contact">
+              <summary><Phone size={17} aria-hidden="true" /> Contacter l’équipe <ChevronDown size={16} aria-hidden="true" /></summary>
+              <p>Le canal choisi par l’officine s’afficherait ici. Cet exemple ne transmet aucun message.</p>
+            </details>
+          </div>
+        </section>
       </div>
-      <ul className="comparison-list">
-          <li>
-            <div><h3>Pharmacie A</h3><p>Fiche et coordonnées</p></div><span className="comparison-distance">450 m</span>
-          </li>
-          <li>
-            <div><h3>Pharmacie B</h3><p className="contact-capability"><MessageCircle size={15} aria-hidden="true" /> Contact à distance</p></div>
-            <span className="comparison-distance">450 m</span>
-            <a className="site-text-link" href="#exemple">Voir l’échange fictif <ArrowRight size={16} aria-hidden="true" /></a>
-          </li>
-      </ul>
-    </section>
-    <section className="site-width patient-example" id="exemple" aria-labelledby="parcours">
-      <div>
-        <h2 id="parcours">Une question avant de partir</h2>
-        <p>L’officine renseigne ses horaires et choisit quelles réponses afficher. Son équipe reste disponible sur le canal de contact de l’officine pour les demandes qui nécessitent un échange.</p>
-      </div>
-      <div className="example-dialogue">
-        <header><div><h3>Pharmacie B</h3><p>Échange fictif</p></div><MessageCircle size={21} aria-hidden="true" /></header>
-        <div className="example-turn">
-          <p><strong>Client</strong>Vous êtes ouverts samedi après-midi&nbsp;?</p>
-          <p><strong>Assistant de la pharmacie</strong>Dans cet exemple, les horaires renseignés pour le samedi sont de 9&nbsp;h à 18&nbsp;h.</p>
-        </div>
-        <details className="example-contact">
-          <summary><Phone size={17} aria-hidden="true" /> Contacter l’équipe <ChevronDown size={16} aria-hidden="true" /></summary>
-          <p>La fiche d’une officine participant au service indiquerait ici son canal de contact. Cet exemple ne transmet aucun message.</p>
-        </details>
-      </div>
-    </section>
+    </div>
     <section className="site-width home-about" aria-labelledby="projet">
       <h2 id="projet">Le service côté officine</h2>
-      <div><p>La fiche de votre officine regroupe les informations que les clients cherchent avant de venir, les réponses validées par votre équipe et le canal de contact que vous choisissez.</p>
-        <a className="site-text-link" href="/pour-les-pharmacies">Découvrir l’offre pharmacie <ArrowRight size={17} aria-hidden="true" /></a></div>
+      <div><p>Une fiche à partager, des réponses validées par vos soins et le canal de contact de votre choix.</p>
+        <a className="site-text-link" href="/service">Voir ce que comprend le service <ArrowRight size={17} aria-hidden="true" /></a></div>
     </section>
     <section className="home-cta" aria-labelledby="demarrer">
       <div className="site-width">
@@ -106,12 +107,14 @@ export function Home() {
 
 export function PharmacyOffer() {
   return <article className="site-width site-page pharmacy-offer">
-    <title>Pour les pharmacies — PharmaLink AI</title>
-    <h1>Le service pour les pharmacies</h1>
-    <p className="site-intro">Quand un client hésite entre deux pharmacies proches, pouvoir poser une question avant de partir peut orienter son choix. Avec PharmaLink AI, rendez ce contact visible dès la recherche.</p>
-    <div className="site-actions">
-      <Button asChild size="lg"><a href={presentationContactPath}>Demander une présentation <ArrowRight aria-hidden="true" /></a></Button>
-    </div>
+    <title>Service — PharmaLink AI</title>
+    <header className="service-intro">
+      <h1>Le service pour les pharmacies</h1>
+      <p className="site-intro">Aidez vos clients à préparer leur visite et à joindre votre équipe.</p>
+      <div className="site-actions">
+        <Button asChild size="lg"><a href={presentationContactPath}>Demander une présentation <ArrowRight aria-hidden="true" /></a></Button>
+      </div>
+    </header>
     <div className="offer-layout">
       <section aria-labelledby="offer-contents">
         <h2 id="offer-contents">Ce que comprend l’offre</h2>
@@ -121,14 +124,16 @@ export function PharmacyOffer() {
       </section>
       <aside className="offer-example" aria-labelledby="offer-label">
         <h2 id="offer-label">Ce que voit le client</h2>
-        <p>Sur une fiche équipée du service, ce libellé signale un moyen de joindre la pharmacie avant de se rendre sur place.</p>
+        <p>Ce libellé indique comment joindre l’officine avant de se déplacer.</p>
         <span className="contact-capability"><MessageCircle size={16} aria-hidden="true" /> Contact à distance</span>
         <a className="site-text-link" href="/#exemple">Voir le parcours client <ArrowRight size={17} aria-hidden="true" /></a>
       </aside>
     </div>
     <section className="offer-pilot">
-      <h2>Découvrez le service pour votre officine</h2>
-      <p>La présentation montre ce qu’un client verrait sur la fiche de votre officine, comment il poserait une question et comment il pourrait joindre votre équipe.</p>
+      <div>
+        <h2>Découvrez le service pour votre officine</h2>
+        <p>Parcourez un exemple de fiche du point de vue de vos clients.</p>
+      </div>
       <Button asChild size="lg"><a href={presentationContactPath}>Demander une présentation <ArrowRight aria-hidden="true" /></a></Button>
     </section>
   </article>
@@ -138,52 +143,53 @@ export function About() {
   return <article className="site-width site-page about-page">
     <title>À propos — PharmaLink AI</title>
     <h1>À propos de PharmaLink AI</h1>
-    <p className="site-intro">Nous sommes trois étudiants en ingénierie des données. Notre mission est d’aider les pharmacies de proximité à se faire trouver et à répondre aux questions pratiques de leurs clients avant un déplacement.</p>
-    <section className="about-team" aria-labelledby="about-team">
-      <h2 id="about-team">L’équipe</h2>
-      <ul>
-        {team.map(({ name, slug, initials, role, focus }) => {
-          const portrait = teamPortraits[`./team-photos/${slug}.jpg`]
-          return <li key={slug}>
-            <div className="team-portrait">
-              {portrait ? <img src={portrait} alt={`Portrait de ${name}`} /> : <span aria-hidden="true">{initials}</span>}
-            </div>
-            <div className="team-profile">
-              <h3>{name}</h3>
-              <p className="team-role">{role}</p>
-              <p>{focus}</p>
-            </div>
-          </li>
-        })}
-      </ul>
-    </section>
-    <div className="about-overview">
-      <section aria-labelledby="about-story">
-        <h2 id="about-story">Notre histoire</h2>
-        <p>Nous sommes partis d’un problème courant. Un client trouve deux pharmacies proches de chez lui et veut vérifier les horaires du samedi. S’il sait facilement comment joindre l’une des deux, il a une raison de commencer par elle.</p>
-        <p>Nous avons conçu la fiche PharmaLink AI autour de ce moment. Le client y trouve les horaires, les coordonnées et les réponses pratiques que l’officine choisit de publier.</p>
-      </section>
-      <section className="about-built" aria-labelledby="about-built">
-        <h2 id="about-built">Ce que nous avons construit</h2>
-        <p>Notre assistant permet déjà de rechercher les coordonnées d’une pharmacie à Rabat. Le catalogue affiche les sources utilisées pour ses fiches de médicaments, dont les données de l’AMMPS.</p>
-        <a className="site-text-link" href="/assistant?mode=pharmacie">Essayer la recherche de pharmacie <ArrowRight size={17} aria-hidden="true" /></a>
-        <a className="site-text-link" href="/catalogue">Consulter le catalogue <ArrowRight size={17} aria-hidden="true" /></a>
+    <p className="site-intro">Nous sommes trois étudiants en ingénierie des données à l’INPT, réunis autour d’une question simple. Comment rendre une pharmacie de quartier plus facile à joindre&nbsp;?</p>
+    <div className="about-people">
+      <div className="about-overview">
+        <section aria-labelledby="about-story">
+          <h2 id="about-story">Notre histoire</h2>
+          <p>Le projet a commencé par un assistant pour retrouver des médicaments et des pharmacies à Rabat. Nous avons ensuite imaginé une fiche qui facilite le premier contact avec l’officine.</p>
+        </section>
+        <section aria-labelledby="about-mission">
+          <h2 id="about-mission">Notre mission</h2>
+          <p>Aider les clients à préparer leur visite et les pharmaciens à rendre leurs informations pratiques accessibles.</p>
+        </section>
+      </div>
+      <section className="about-team" aria-labelledby="about-team">
+        <h2 id="about-team">L’équipe</h2>
+        <ul>
+          {team.map(({ name, slug, initials, role, focus, contribution }) => {
+            const portrait = Object.entries(teamPortraits).find(([path]) => path.startsWith(`./team-photos/${slug}.`))?.[1]
+            return <li key={slug}>
+              <div className="team-portrait" aria-hidden="true">
+                {portrait ? <img src={portrait} alt="" loading="lazy" decoding="async" /> : <span>{initials}</span>}
+              </div>
+              <div className="team-profile">
+                <h3>{name}</h3>
+                <p className="team-role">{role}</p>
+                <p>{focus}</p>
+                <a className="site-text-link team-contribution" href={contribution.href}>
+                  {contribution.label} <ArrowRight size={15} aria-hidden="true" />
+                </a>
+              </div>
+            </li>
+          })}
+        </ul>
       </section>
     </div>
     <section className="about-values" aria-labelledby="about-values">
       <h2 id="about-values">Nos valeurs</h2>
       <dl>
-        <div><dt>Proximité</dt><dd>Faire ressortir les informations utiles au client qui cherche une pharmacie dans son quartier.</dd></div>
-        <div><dt>Clarté</dt><dd>Laisser chaque officine choisir les informations et les réponses qu’elle souhaite publier.</dd></div>
-        <div><dt>Contact humain</dt><dd>Renvoyer le client vers le canal choisi par l’officine dès qu’une question demande l’intervention de son équipe.</dd></div>
+        <div><dt>Proximité</dt><dd>Partir des besoins des officines de quartier.</dd></div>
+        <div><dt>Clarté</dt><dd>Montrer la source des informations et ce qui reste à confirmer.</dd></div>
+        <div><dt>Contact humain</dt><dd>Faciliter le lien direct avec l’équipe de l’officine.</dd></div>
       </dl>
     </section>
     <section className="about-contact" aria-labelledby="about-contact">
       <h2 id="about-contact">Parlons de votre officine</h2>
-      <p>Lors d’une présentation, nous pouvons parcourir une fiche avec vous, examiner les questions que vos clients posent souvent et voir quel moyen de contact convient à votre équipe.</p>
       <div className="site-actions">
         <Button asChild><a href={presentationContactPath}>Demander une présentation <ArrowRight aria-hidden="true" /></a></Button>
-        <a className="site-text-link" href="/pour-les-pharmacies">Découvrir le service <ArrowRight size={17} aria-hidden="true" /></a>
+        <a className="site-text-link" href="/service">Découvrir le service <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
     </section>
   </article>
@@ -246,7 +252,8 @@ export function LegalNotice() {
     </section>
     <section>
       <h2>Crédit photographique</h2>
-      <p>Accueil · <a className="site-inline-link" href={pharmacyPhotoSource}>{pharmacyPhotoCredit}</a>, sous <a className="site-inline-link" href="https://www.pexels.com/license/">licence Pexels</a>.</p>
+      <p>Accueil · Illustration générée pour PharmaLink AI.</p>
+      <p>Blog · <a className="site-inline-link" href={pharmacyPhotoSource}>{pharmacyPhotoCredit}</a>, sous <a className="site-inline-link" href="https://www.pexels.com/license/">licence Pexels</a>.</p>
     </section>
     <section>
       <h2>Données personnelles</h2>

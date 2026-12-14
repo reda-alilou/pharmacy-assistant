@@ -149,6 +149,9 @@ export function About() {
         <section aria-labelledby="about-story">
           <h2 id="about-story">Notre histoire</h2>
           <p>Le projet a commencé par un assistant pour retrouver des médicaments et des pharmacies à Rabat. Nous avons ensuite imaginé une fiche qui facilite le premier contact avec l’officine.</p>
+          <p>Nous avons organisé le catalogue par médicament et par conditionnement, en indiquant les sources. Une photo de boîte peut aussi servir de point de départ à la recherche.</p>
+          <p>Pour illustrer le service, nous avons imaginé un client à Rabat. Deux pharmacies sont à la même distance et il veut vérifier les horaires du samedi avant de partir.</p>
+          <p>Nous avons testé le site sur ordinateur et sur téléphone. Les équipes d’officine peuvent parcourir la démonstration et demander une présentation via le formulaire.</p>
         </section>
         <section aria-labelledby="about-mission">
           <h2 id="about-mission">Notre mission</h2>
